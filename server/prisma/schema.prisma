@@ -1,0 +1,130 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  DOCTOR
+  PATIENT
+}
+
+enum Gender {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum DeliveryStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+model Doctor {
+  id             String         @id @default(uuid())
+  email          String         @unique
+  passwordHash   String
+  name           String
+  specialization String?
+  phone          String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  deletedAt      DateTime?      // Soft delete support
+  prescriptions  Prescription[]
+
+  @@index([email])
+}
+
+model Patient {
+  id            String         @id // E.g. "PAT_9X4K21"
+  passwordHash  String
+  name          String
+  phone         String         @unique // Primary contact (SMS)
+  email         String?        @unique
+  whatsapp      String?        // Optional WhatsApp specific number
+  age           Int?
+  gender        Gender?
+  qrCodeUrl     String?        // Cached URL or SVG base64
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  deletedAt     DateTime?      // Soft delete support
+  prescriptions Prescription[]
+
+  @@index([phone])
+}
+
+model Prescription {
+  id              String                 @id @default(uuid())
+  doctorId        String
+  patientId       String
+  confidenceScore Float                  @default(1.0)
+  isApproved      Boolean                @default(false)
+  approvedAt      DateTime?
+  precautions     String[]
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  deletedAt       DateTime?              // Soft delete support
+  
+  // Relations
+  doctor          Doctor                 @relation(fields: [doctorId], references: [id])
+  patient         Patient                @relation(fields: [patientId], references: [id])
+  medicines       PrescriptionMedicine[]
+  transcripts     Transcript[]
+  messageLogs     MessageLog[]
+
+  @@index([doctorId])
+  @@index([patientId])
+}
+
+model PrescriptionMedicine {
+  id             String       @id @default(uuid())
+  prescriptionId String
+  name           String
+  strength       String
+  dosage         String
+  timing         String[]     // e.g., ["morning", "night"]
+  frequency      String       // e.g., "twice daily"
+  duration       String       // e.g., "5 days"
+  foodRelation   String       // e.g., "after food"
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId])
+}
+
+model Transcript {
+  id             String       @id @default(uuid())
+  prescriptionId String
+  rawAudioUrl    String?      // Audio storage path/URL
+  transcriptText String       @db.Text
+  confidenceText String?      // AI validation debug metadata
+  metadata       Json?        // Full output response payload for auditing
+  createdAt      DateTime     @default(now())
+
+  prescription   Prescription @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId])
+}
+
+model MessageLog {
+  id             String         @id @default(uuid())
+  prescriptionId String
+  channel        String         // SMS, WHATSAPP, EMAIL
+  status         DeliveryStatus @default(PENDING)
+  errorText      String?
+  recipient      String         // Target email or phone number
+  sentAt         DateTime?
+  createdAt      DateTime       @default(now())
+
+  prescription   Prescription   @relation(fields: [prescriptionId], references: [id], onDelete: Cascade)
+
+  @@index([prescriptionId])
+}
