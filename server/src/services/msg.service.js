@@ -135,19 +135,18 @@ ${prescription.precautions && prescription.precautions.length > 0 ? `Precautions
     const twilioAuthToken = process.env.TWILIO_AUTH_TOKEN;
     const twilioPhone = process.env.TWILIO_PHONE_NUMBER;
 
-    if (twilioSid && twilioAuthToken && twilioPhone && twilioSid !== 'mock') {
-      const client = twilio(twilioSid, twilioAuthToken);
-      await client.messages.create({
-        body: smsBody,
-        from: twilioPhone,
-        to: patientPhone
-      });
-      console.log(`[SMS Service] Sent successfully to ${patientPhone}`);
-      logs.push({ channel: 'SMS', status: 'SENT', recipient: patientPhone });
-    } else {
-      console.log(`[SMS Service] (MOCK) Sent to ${patientPhone}:\n${smsBody}`);
-      logs.push({ channel: 'SMS', status: 'SENT', recipient: patientPhone + ' (Mock)' });
+    if (!twilioSid || !twilioAuthToken || !twilioPhone) {
+      throw new Error('Twilio environment variables (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER) are not configured');
     }
+
+    const client = twilio(twilioSid, twilioAuthToken);
+    await client.messages.create({
+      body: smsBody,
+      from: twilioPhone,
+      to: patientPhone
+    });
+    console.log(`[SMS Service] Sent successfully to ${patientPhone}`);
+    logs.push({ channel: 'SMS', status: 'SENT', recipient: patientPhone });
   } catch (error) {
     console.error('[SMS Service] Error:', error.message);
     logs.push({ channel: 'SMS', status: 'FAILED', recipient: patientPhone, errorText: error.message });
@@ -169,29 +168,28 @@ _Get well soon!_`;
     try {
       const twilioSid = process.env.TWILIO_ACCOUNT_SID;
       const twilioAuthToken = process.env.TWILIO_AUTH_TOKEN;
-      const twilioWaPhone = process.env.TWILIO_WHATSAPP_NUMBER || 'whatsapp:+14155238886'; // Twilio Sandbox Number
+      const twilioWaPhone = process.env.TWILIO_WHATSAPP_NUMBER;
 
-      if (twilioSid && twilioAuthToken && twilioSid !== 'mock') {
-        const client = twilio(twilioSid, twilioAuthToken);
-        const formattedTo = waTarget.startsWith('whatsapp:') ? waTarget : `whatsapp:${waTarget}`;
-        await client.messages.create({
-          body: waBody,
-          from: twilioWaPhone,
-          to: formattedTo
-        });
-        console.log(`[WhatsApp Service] Sent successfully to ${formattedTo}`);
-        logs.push({ channel: 'WHATSAPP', status: 'SENT', recipient: formattedTo });
-      } else {
-        console.log(`[WhatsApp Service] (MOCK) Sent to ${waTarget}:\n${waBody}`);
-        logs.push({ channel: 'WHATSAPP', status: 'SENT', recipient: waTarget + ' (Mock)' });
+      if (!twilioSid || !twilioAuthToken || !twilioWaPhone) {
+        throw new Error('Twilio WhatsApp environment variables (TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_WHATSAPP_NUMBER) are not configured');
       }
+
+      const client = twilio(twilioSid, twilioAuthToken);
+      const formattedTo = waTarget.startsWith('whatsapp:') ? waTarget : `whatsapp:${waTarget}`;
+      await client.messages.create({
+        body: waBody,
+        from: twilioWaPhone,
+        to: formattedTo
+      });
+      console.log(`[WhatsApp Service] Sent successfully to ${formattedTo}`);
+      logs.push({ channel: 'WHATSAPP', status: 'SENT', recipient: formattedTo });
     } catch (error) {
       console.error('[WhatsApp Service] Error:', error.message);
       logs.push({ channel: 'WHATSAPP', status: 'FAILED', recipient: waTarget, errorText: error.message });
     }
   }
 
-  // --- 3. SEND EMAIL (IF CONFIGURED) ---
+  // --- 3. SEND EMAIL ---
   if (patientEmail) {
     const emailHtml = generateEmailHtml(prescription, doctorName, patient, medicines);
     try {
@@ -200,30 +198,29 @@ _Get well soon!_`;
       const smtpUser = process.env.SMTP_USER;
       const smtpPass = process.env.SMTP_PASS;
 
-      if (smtpHost && smtpUser && smtpPass) {
-        const transporter = nodemailer.createTransport({
-          host: smtpHost,
-          port: parseInt(smtpPort) || 587,
-          secure: (parseInt(smtpPort) === 465),
-          auth: {
-            user: smtpUser,
-            pass: smtpPass
-          }
-        });
-
-        await transporter.sendMail({
-          from: `"SmartRx AI" <${smtpUser}>`,
-          to: patientEmail,
-          subject: `Prescription Summary from Dr. ${doctorName}`,
-          html: emailHtml
-        });
-
-        console.log(`[Email Service] Sent successfully to ${patientEmail}`);
-        logs.push({ channel: 'EMAIL', status: 'SENT', recipient: patientEmail });
-      } else {
-        console.log(`[Email Service] (MOCK) Sent to ${patientEmail}`);
-        logs.push({ channel: 'EMAIL', status: 'SENT', recipient: patientEmail + ' (Mock)' });
+      if (!smtpHost || !smtpPort || !smtpUser || !smtpPass) {
+        throw new Error('SMTP environment variables (SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS) are not configured');
       }
+
+      const transporter = nodemailer.createTransport({
+        host: smtpHost,
+        port: parseInt(smtpPort) || 587,
+        secure: (parseInt(smtpPort) === 465),
+        auth: {
+          user: smtpUser,
+          pass: smtpPass
+        }
+      });
+
+      await transporter.sendMail({
+        from: `"Prescription AI" <${smtpUser}>`,
+        to: patientEmail,
+        subject: `Prescription Summary from Dr. ${doctorName}`,
+        html: emailHtml
+      });
+
+      console.log(`[Email Service] Sent successfully to ${patientEmail}`);
+      logs.push({ channel: 'EMAIL', status: 'SENT', recipient: patientEmail });
     } catch (error) {
       console.error('[Email Service] Error:', error.message);
       logs.push({ channel: 'EMAIL', status: 'FAILED', recipient: patientEmail, errorText: error.message });

@@ -5,12 +5,9 @@
 
 const requiredEnvVars = {
   DATABASE_URL: 'PostgreSQL connection string',
-  JWT_SECRET: 'JWT signing secret key'
-};
-
-const optionalEnvVars = {
-  PORT: 'Server port (default: 5000)',
+  JWT_SECRET: 'JWT signing secret key',
   NODE_ENV: 'Environment (development/production)',
+  ALLOWED_ORIGINS: 'CORS allowed origins (comma-separated)',
   OPENAI_API_KEY: 'OpenAI API key for AI features',
   TWILIO_ACCOUNT_SID: 'Twilio account SID for SMS',
   TWILIO_AUTH_TOKEN: 'Twilio auth token for SMS',
@@ -20,6 +17,10 @@ const optionalEnvVars = {
   SMTP_PORT: 'SMTP server port',
   SMTP_USER: 'SMTP username',
   SMTP_PASS: 'SMTP password'
+};
+
+const optionalEnvVars = {
+  PORT: 'Server port (default: 5000)'
 };
 
 const validateEnv = () => {
@@ -41,18 +42,6 @@ const validateEnv = () => {
   }
 
   console.log('✓ All required environment variables are set');
-  
-  // Log optional variables that are set
-  const setOptional = [];
-  for (const [key] of Object.entries(optionalEnvVars)) {
-    if (process.env[key]) {
-      setOptional.push(key);
-    }
-  }
-  
-  if (setOptional.length > 0) {
-    console.log(`✓ Optional features enabled: ${setOptional.join(', ')}`);
-  }
 };
 
 module.exports = { validateEnv, requiredEnvVars, optionalEnvVars };

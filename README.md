@@ -130,37 +130,21 @@ Ensure you have a PostgreSQL database. You can use:
 
 Go to your Render dashboard and add these environment variables:
 
-**Required:**
+**Required Variables:**
 ```
 DATABASE_URL=postgresql://user:password@host:5432/dbname
 JWT_SECRET=<generate-a-strong-random-string>
 NODE_ENV=production
-```
-
-**Optional (for AI features):**
-```
+ALLOWED_ORIGINS=https://your-frontend-domain.com
 OPENAI_API_KEY=sk-your-openai-api-key
-```
-
-**Optional (for SMS/WhatsApp):**
-```
 TWILIO_ACCOUNT_SID=your-twilio-sid
 TWILIO_AUTH_TOKEN=your-twilio-token
 TWILIO_PHONE_NUMBER=+1234567890
 TWILIO_WHATSAPP_NUMBER=whatsapp:+14155238886
-```
-
-**Optional (for Email):**
-```
 SMTP_HOST=smtp.gmail.com
 SMTP_PORT=587
 SMTP_USER=your-email@gmail.com
 SMTP_PASS=your-app-password
-```
-
-**Optional (CORS):**
-```
-ALLOWED_ORIGINS=https://your-frontend-domain.com
 ```
 
 #### 3. Deploy to Render
@@ -219,23 +203,23 @@ ALLOWED_ORIGINS=https://your-app.vercel.app
 |----------|-------------|---------|
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:pass@host:5432/db` |
 | `JWT_SECRET` | JWT signing secret (min 32 chars) | `random-secret-key-32-chars-long` |
+| `NODE_ENV` | Environment | `production` |
+| `ALLOWED_ORIGINS` | CORS allowed origins (comma-separated) | `https://your-app.vercel.app` |
+| `OPENAI_API_KEY` | OpenAI API key for AI features | `sk-your-key` |
+| `TWILIO_ACCOUNT_SID` | Twilio account SID | `your-sid` |
+| `TWILIO_AUTH_TOKEN` | Twilio auth token | `your-token` |
+| `TWILIO_PHONE_NUMBER` | Twilio phone number | `+1234567890` |
+| `TWILIO_WHATSAPP_NUMBER` | Twilio WhatsApp number | `whatsapp:+14155238886` |
+| `SMTP_HOST` | SMTP server host | `smtp.gmail.com` |
+| `SMTP_PORT` | SMTP server port | `587` |
+| `SMTP_USER` | SMTP username | `your-email@gmail.com` |
+| `SMTP_PASS` | SMTP password | `your-app-password` |
 
 #### Optional Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `PORT` | Server port | `5000` |
-| `NODE_ENV` | Environment | `development` |
-| `ALLOWED_ORIGINS` | CORS allowed origins (comma-separated) | `http://localhost:5173` |
-| `OPENAI_API_KEY` | OpenAI API key for AI features | - |
-| `TWILIO_ACCOUNT_SID` | Twilio account SID | - |
-| `TWILIO_AUTH_TOKEN` | Twilio auth token | - |
-| `TWILIO_PHONE_NUMBER` | Twilio phone number | - |
-| `TWILIO_WHATSAPP_NUMBER` | Twilio WhatsApp number | `whatsapp:+14155238886` |
-| `SMTP_HOST` | SMTP server host | - |
-| `SMTP_PORT` | SMTP server port | - |
-| `SMTP_USER` | SMTP username | - |
-| `SMTP_PASS` | SMTP password | - |
 
 ### Frontend (Vercel) Variables
 

@@ -2,27 +2,17 @@ const { OpenAI } = require('openai');
 const fs = require('fs');
 
 const getOpenAIClient = () => {
-  const apiKey = process.env.OPENAI_API_KEY || 'mock-key';
-  return new OpenAI({ apiKey: apiKey === 'mock-key' ? 'dummy' : apiKey });
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error('OPENAI_API_KEY environment variable is not configured');
+  }
+  return new OpenAI({ apiKey });
 };
 
 /**
  * Transcribes audio file using OpenAI Whisper.
- * Falls back to mock if OPENAI_API_KEY is not configured.
  */
 const transcribeAudio = async (filePath) => {
-  const apiKey = process.env.OPENAI_API_KEY;
-  if (!apiKey || apiKey === 'mock-key') {
-    console.log('[AI Service] Mocking Whisper Transcription...');
-    // Mock response based on typical sample queries
-    const mocks = [
-      "Paracetamol 650 one tablet morning and night after food for five days. Drink plenty of water.",
-      "Azithromycin 500 subah khali pet teen din tak. Dahi mat khana.",
-      "Amoxicillin 250 mg thrice daily before food for one week. Avoid cold drinks."
-    ];
-    return mocks[Math.floor(Math.random() * mocks.length)];
-  }
-
   try {
     const openai = getOpenAIClient();
     const transcription = await openai.audio.transcriptions.create({
@@ -42,6 +32,10 @@ const transcribeAudio = async (filePath) => {
  */
 const extractPrescriptionData = async (transcriptText) => {
   const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey) {
+    throw new Error('OPENAI_API_KEY environment variable is not configured');
+  }
+
   const systemPrompt = `You are a clinical AI assistant. Extract structured medical prescription information from the following doctor's voice transcript.
 The transcript may be in English, Hindi, or Hinglish (Hindi written in Latin script).
 Normalize all medicine details and instructions into English.
@@ -64,54 +58,6 @@ You MUST respond with a JSON object that adheres strictly to this schema:
 }
 
 If any key fields (medicine name, duration, dosage, frequency) are missing, ambiguous, or if there is uncertainty, lower the confidenceScore accordingly.`;
-
-  if (!apiKey || apiKey === 'mock-key') {
-    console.log('[AI Service] Mocking GPT Structured Output...');
-    // Return structured mock
-    if (transcriptText.toLowerCase().includes('paracetamol')) {
-      return {
-        medicines: [{
-          name: 'Paracetamol',
-          strength: '650 mg',
-          dosage: '1 tablet',
-          timing: ['morning', 'night'],
-          frequency: 'twice daily',
-          duration: '5 days',
-          foodRelation: 'after food'
-        }],
-        precautions: ['Drink plenty of water'],
-        confidenceScore: 0.95
-      };
-    } else if (transcriptText.toLowerCase().includes('azithromycin')) {
-      return {
-        medicines: [{
-          name: 'Azithromycin',
-          strength: '500 mg',
-          dosage: '1 tablet',
-          timing: ['morning'],
-          frequency: 'once daily',
-          duration: '3 days',
-          foodRelation: 'before food'
-        }],
-        precautions: ['Avoid eating dairy products near consumption time'],
-        confidenceScore: 0.92
-      };
-    } else {
-      return {
-        medicines: [{
-          name: 'Amoxicillin',
-          strength: '250 mg',
-          dosage: '1 capsule',
-          timing: ['morning', 'afternoon', 'night'],
-          frequency: 'thrice daily',
-          duration: '7 days',
-          foodRelation: 'before food'
-        }],
-        precautions: ['Avoid cold drinks', 'Complete full course'],
-        confidenceScore: 0.88
-      };
-    }
-  }
 
   try {
     const openai = getOpenAIClient();
