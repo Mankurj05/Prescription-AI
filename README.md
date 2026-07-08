@@ -187,7 +187,7 @@ Or set up a build script that includes migrations.
 
 #### 1. Prepare for deployment
 
-Make sure your backend API URL is accessible. Update any hardcoded URLs in the client code to use environment variables if needed.
+Make sure your backend API URL is accessible. You'll need to set the API URL as an environment variable.
 
 #### 2. Deploy to Vercel
 
@@ -197,7 +197,9 @@ Make sure your backend API URL is accessible. Update any hardcoded URLs in the c
    - **Root Directory:** `client`
    - **Build Command:** `npm run build`
    - **Output Directory:** `dist`
-4. Click **Deploy**
+4. Add Environment Variable:
+   - **VITE_API_URL:** Your Render backend URL (e.g., `https://your-app.onrender.com/api`)
+5. Click **Deploy**
 
 #### 3. Update CORS settings
 
@@ -209,14 +211,16 @@ ALLOWED_ORIGINS=https://your-app.vercel.app
 
 ## Environment Variables Reference
 
-### Required Variables
+### Backend (Render) Variables
+
+#### Required Variables
 
 | Variable | Description | Example |
 |----------|-------------|---------|
 | `DATABASE_URL` | PostgreSQL connection string | `postgresql://user:pass@host:5432/db` |
 | `JWT_SECRET` | JWT signing secret (min 32 chars) | `random-secret-key-32-chars-long` |
 
-### Optional Variables
+#### Optional Variables
 
 | Variable | Description | Default |
 |----------|-------------|---------|
@@ -232,6 +236,14 @@ ALLOWED_ORIGINS=https://your-app.vercel.app
 | `SMTP_PORT` | SMTP server port | - |
 | `SMTP_USER` | SMTP username | - |
 | `SMTP_PASS` | SMTP password | - |
+
+### Frontend (Vercel) Variables
+
+#### Required Variables
+
+| Variable | Description | Example |
+|----------|-------------|---------|
+| `VITE_API_URL` | Backend API URL | `https://your-app.onrender.com/api` |
 
 ## Security Features
 
